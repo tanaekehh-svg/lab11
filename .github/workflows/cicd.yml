@@ -1,0 +1,20 @@
+
+
+     run: |
+       mkdir -p site
+       cp index.html site/
+
+
+
+
+    - name: Upload website
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: site
+
+
+
+    - name: Deploy to Github Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
+
