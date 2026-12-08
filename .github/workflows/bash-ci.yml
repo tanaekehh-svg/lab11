@@ -1,0 +1,22 @@
+name: Bash CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.sh'
+
+jobs:
+  bash-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Check Bash scripts
+        run: find . -type f -name '*.sh' -not -path './.git/*' -exec shellcheck {} + +
