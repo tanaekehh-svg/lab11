@@ -1,20 +1,56 @@
 
+name: HTML CI/CD Pipeline
 
-     run: |
-       mkdir -p site
-       cp index.html site/
+on:
+  push:
+    branches:
+      - main
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
+jobs:
+  ci-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-    - name: Upload website
-      uses: actions/upload-pages-artifact@v4
-      with:
-        path: site
+      - name: Validate HTML syntax
+        run: npx --yes html-validate@10 index.html
 
+  cd-deploy:
+    needs: ci-test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
 
-    - name: Deploy to Github Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare website
+        run: |
+          mkdir -p site
+          cp index.html site/
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
